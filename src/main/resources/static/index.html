@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>我的代办</title>
+</head>
+<body>
+    <h1>你好，这是我的网页</h1>
+    <h2>注册</h2>
+    <p>用户名：<input type="text" id="regUsername" placeholder="请输入用户名"></p>
+    <p>密码：<input type="password" id="regPassword" placeholder="请输入密码"></p>
+    <button id="regBtn">注册</button>
+    <h2>登录</h2>
+    <p>用户名：<input type="text" id="loginUsername" placeholder="请输入用户名"></p>
+    <p>密码：<input type="password" id="loginPassword" placeholder="请输入密码"></p>
+    <button id="loginBtn">登录</button>
+    <h2>我的待办</h2>
+    <button id="listBtn">查看待办</button>
+    <p>待办内容：<input type="text" id="todoName" placeholder="要做什么"></p>
+    <button id="addTodoBtn">新增待办</button>
+    <h2>修改待办</h2>
+    <p>待办id：<input type="text" id="editId" placeholder="填要改的id"></p>
+    <p>新内容：<input type="text" id="editName" placeholder="填新标题"></p>
+    <button id="editBtn">修改</button>
+    <h2>删除待办</h2>
+    <p>待办id：<input type="text" id="delId" placeholder="填要删的id"></p>
+    <button id="delBtn">删除</button>
+    <h2>退出</h2>
+    <button id="logoutBtn">退出登录</button>
+
+    <script>// 第1行:找到那个按钮(靠 id 找)
+    var btn = document.getElementById("regBtn");
+    btn.onclick = async function(){
+        var u = document.getElementById("regUsername").value;   // 用户名框里填的字  u
+        var p = document.getElementById("regPassword").value;   // 密码框里填的字  p
+        var resp = await fetch("/register", {
+            method: "POST",                                  //  用 POST 方式
+            headers: {"Content-Type": "application/json"},   //  告诉后端"我发的是 JSON"
+            body: JSON.stringify({username: u, password: p})           //  真正装的数据
+        })
+        var ok =await resp.text();
+        alert("注册结果："+ ok);
+    };
+    var loginBtn = document.getElementById("loginBtn");           // 找到 loginBtn
+    loginBtn.onclick = async function() {
+        var u = document.getElementById("loginUsername").value;    // 登录用户名框
+        var p = document.getElementById("loginPassword").value;    // 登录密码框
+        var resp = await fetch("/login", {                          // 地址 /login
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({username: u, password: p})
+        });
+        var ok = await resp.text();
+        alert("登录结果：" + ok);                                   // 提示文字也改下
+    };
+    var listBtn = document.getElementById("listBtn");              // 找到新按钮
+    listBtn.onclick = async function() {
+        var resp = await fetch("/todo");                             // GET 查待办，不用配置清单
+        var text = await resp.text();                                // 读回文字
+        alert("我的待办：" + text);                                   // 显示
+    };
+    var addTodoBtn = document.getElementById("addTodoBtn");
+    addTodoBtn.onclick = async function() {
+        var n = document.getElementById("todoName").value;          // 读标题
+        var resp = await fetch("/todo", {                             // POST 到 /todo
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                id: Date.now(),                                       // 用时间戳当 id（不重复）
+                name: n,                                              // 注意是 name，不是 title
+                done: false
+            })
+        });
+        var ok = await resp.text();
+        alert("新增结果：" + ok);
+    };
+    var editBtn = document.getElementById("editBtn");
+    editBtn.onclick = async function() {
+        var idNum = Number(document.getElementById("editId").value);   // id 转成数字
+        var n = document.getElementById("editName").value;             // 新标题
+        var resp = await fetch("/todo", {                               // PUT 到 /todo
+            method: "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                id: idNum,
+                name: n,
+                done: true                                              // 改成"已完成"
+            })
+        });
+        var ok = await resp.text();
+        alert("修改结果：" + ok);
+    };
+    var delBtn = document.getElementById("delBtn");
+    delBtn.onclick = async function() {
+        var idNum = Number(document.getElementById("delId").value);   // id 转数字
+        var resp = await fetch("/todo/" + idNum, {                     // id 拼在地址里
+            method: "DELETE"                                           // 只要方法，不要 body/headers
+        });
+        var ok = await resp.text();
+        alert("删除结果：" + ok);
+    };
+    var logoutBtn = document.getElementById("logoutBtn");
+    logoutBtn.onclick = async function() {
+        var resp = await fetch("/logout");
+        var ok = await resp.text();
+        alert("退出结果：" + ok);
+    };
+
+    </script>
+</body>
+</html>

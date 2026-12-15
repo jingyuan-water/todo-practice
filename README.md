@@ -38,7 +38,7 @@
 
 > 前端**不传 owner**，后端从 Session 取登录名盖章；查 / 改 / 删都会校验 owner，防止越权。
 
-## 验证清单（答辩前自己过一遍）
+## 功能验证
 
 - 注册：新用户名 → `true`；重复用户名 → `false`（UNIQUE + try-catch）。
 - 登录：正确密码 → `true` 且 `/whoami` 显示用户名；错密码 → `false`。
@@ -47,7 +47,7 @@
 - 越权：用 A 的账号删 B 的待办 → `false`，数据还在。
 - 退出：`/logout` 后旧 Cookie 再访问 `/whoami` → `未登录`。
 
-## 答辩要点
+## 设计说明
 
 - **密码不存明文**：注册时 `BCrypt.hashpw(raw, BCrypt.gensalt())`；登录时 `BCrypt.checkpw(raw, hash)`。BCrypt 哈希固定 60 字符。
 - **Session 门卫**：登录成功 `session.setAttribute("loginUser", username)`；每个待办接口先查这个属性，没有就拒绝。

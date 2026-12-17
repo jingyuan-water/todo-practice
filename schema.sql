@@ -13,7 +13,9 @@ CREATE TABLE IF NOT EXISTS todo_user (
   id            BIGINT       NOT NULL AUTO_INCREMENT,
   username      VARCHAR(50)  NOT NULL,
   password_hash VARCHAR(60)  NOT NULL,
-  PRIMARY KEY (id),
+  nickname      VARCHAR(50)  DEFAULT NULL,
+  email         VARCHAR(100) DEFAULT NULL,
+PRIMARY KEY (id),
   UNIQUE KEY uk_todo_user_username (username)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
@@ -21,6 +23,8 @@ CREATE TABLE IF NOT EXISTS todo_user (
 CREATE TABLE IF NOT EXISTS demo_todo (
   id    BIGINT       NOT NULL,
   title VARCHAR(255) NOT NULL,
+  content VARCHAR(1000) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   done  TINYINT(1)   NOT NULL DEFAULT 0,
   owner VARCHAR(50)  DEFAULT NULL,
   PRIMARY KEY (id)

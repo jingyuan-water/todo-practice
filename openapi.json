@@ -1,0 +1,377 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Todo Practice API",
+    "version": "1.0.0",
+    "description": "带登录鉴权的待办接口。示例账号与密码均为占位值，不含真实凭据。"
+  },
+  "servers": [
+    { "url": "http://localhost:8080", "description": "本机运行" }
+  ],
+  "security": [
+    { "Safe": [] }
+  ],
+  "tags": [
+    { "name": "账号", "description": "注册、登录、退出、身份" },
+    { "name": "待办", "description": "增删改查与详情" }
+  ],
+  "paths": {
+    "/register": {
+      "post": {
+        "tags": ["账号"],
+        "summary": "注册",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Credentials" },
+              "example": { "username": "demo_user", "password": "示例密码" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "true=注册成功；false=用户名已存在或入库失败",
+            "content": {
+              "application/json": {
+                "schema": { "type": "boolean" },
+                "example": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "tags": ["账号"],
+        "summary": "登录，成功后写入 Session",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Credentials" },
+              "example": { "username": "demo_user", "password": "示例密码" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "true=密码正确并盖章；false=用户不存在或密码错误",
+            "content": {
+              "application/json": {
+                "schema": { "type": "boolean" },
+                "example": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whoami": {
+      "get": {
+        "tags": ["账号"],
+        "summary": "查看当前登录用户",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "登录状态文本",
+            "content": {
+              "text/plain": {
+                "schema": { "type": "string" },
+                "example": "当前登录：demo_user"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/logout": {
+      "get": {
+        "tags": ["账号"],
+        "summary": "退出，作废旧 Session",
+        "responses": {
+          "200": {
+            "description": "始终返回 true",
+            "content": {
+              "application/json": {
+                "schema": { "type": "boolean" },
+                "example": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/todo": {
+      "get": {
+        "tags": ["待办"],
+        "summary": "查询当前用户的所有待办",
+        "responses": {
+          "200": {
+            "description": "已登录返回数组（无数据为 []）；未登录返回空 body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Todo" }
+                },
+                "example": [
+                  { "id": 1730000000000, "name": "示例待办", "done": false, "owner": "demo_user" }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["待办"],
+        "summary": "新增待办",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Todo" },
+              "example": { "id": 1730000000000, "name": "示例待办", "done": false }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "是否新增成功（未登录返回 false）",
+            "content": {
+              "application/json": {
+                "schema": { "type": "boolean" },
+                "example": true
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["待办"],
+        "summary": "修改待办，仅本人可改",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Todo" },
+              "example": { "id": 1730000000000, "name": "修改后的标题", "done": true }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "是否修改成功（不存在或非本人返回 false）",
+            "content": {
+              "application/json": {
+                "schema": { "type": "boolean" },
+                "example": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/todo/{id}": {
+      "get": {
+        "tags": ["待办"],
+        "summary": "查询单条待办详情，仅本人可见",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "待办 id，前端 Date.now() 生成的 13 位时间戳",
+            "schema": { "type": "integer", "format": "int64" },
+            "example": 1730000000000
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "待办对象；不存在、非本人或未登录返回空 body",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Todo" },
+                "example": { "id": 1730000000000, "name": "示例待办", "done": false, "owner": "demo_user" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["待办"],
+        "summary": "删除待办，仅本人可删",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "待办 id",
+            "schema": { "type": "integer", "format": "int64" },
+            "example": 1730000000000
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "是否删除成功（不存在或非本人返回 false）",
+            "content": {
+              "application/json": {
+                "schema": { "type": "boolean" },
+                "example": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/changePassword": {
+      "post": {
+        "tags": ["账号"],
+        "summary": "修改账号密码",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ChangePasswordRequest" },
+              "example": { "oldPassword": "示例旧密码", "newPassword": "示例新密码" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "旧密码错误或未登录返回 false，成功返回 true",
+            "content": {
+              "application/json": {
+                "schema": { "type": "boolean" },
+                "example": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me": {
+      "get": {
+        "tags": ["账号"],
+        "summary": "查看账号信息",
+        "responses": {
+          "200": {
+            "description": "不会返回账户密码",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/User" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["账号"],
+        "summary": "完善/更新 账户信息",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/User" },
+              "example": { "nickname": "大肥鱼", "email": "dps@token.com" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "未登录返回 false，成功返回 true",
+            "content": {
+              "application/json": {
+                "schema": { "type": "boolean" },
+                "example": true
+              }
+            }
+          }
+        }
+      }
+    }
+
+  },
+  "components": {
+    "securitySchemes": {
+      "Safe": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "JSESSIONID",
+        "description": "登录成功后由浏览器自动携带；Apifox 需在同一环境中保存 Cookie"
+      }
+    },
+    "schemas": {
+      "Credentials": {
+        "type": "object",
+        "required": ["username", "password"],
+        "properties": {
+          "username": { "type": "string", "example": "demo_user" },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "description": "占位示例，不是真实密码",
+            "example": "your_password"
+          }
+        }
+      },
+      "Todo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "前端 Date.now() 生成的 13 位时间戳",
+            "example": 1730000000000
+          },
+          "name": { "type": "string", "description": "标题，数据库列名为 title", "example": "明日方舟！启动！" },
+          "done": { "type": "boolean", "example": false },
+          "owner": {
+            "type": "string",
+            "description": "后端从 Session 盖章，前端不要传",
+            "example": "demo_user",
+            "readOnly": true
+          },
+          "content": {"type":"string","description": "详细的内容","example": "在xxx时候玩xxx原神" },
+          "createdAt":{"type": "string","format":"date-time","description": "用ISO字符串记录","example": "2026-12-16T23:58:39"}
+        }
+      },
+      "ChangePasswordRequest": {
+        "type": "object",
+        "required": ["oldPassword", "newPassword"],
+        "properties": {
+          "oldPassword": {
+            "type": "string",
+            "format": "password",
+            "description": "传入两个密码，匹配旧密码是否正确",
+            "example": "your_old_password"
+          },
+          "newPassword": {
+            "type": "string",
+            "format": "password",
+            "description": "在确认后将新密码的hash写入库中",
+            "example": "your_new_password"
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64", "example": 1 },
+          "username": { "type": "string", "example": "demo_user" },
+          "nickname": { "type": "string", "description": "用户昵称", "example": "大肥鱼" },
+          "email": { "type": "string", "description": "用户邮箱", "example": "31415926@example.com" },
+          "passwordHash": {
+            "type": "string",
+            "readOnly": true,
+            "description": "经过hash的密码就看不到原本的明文了",
+            "example": null
+          }
+        }
+      }
+    }
+  }
+}

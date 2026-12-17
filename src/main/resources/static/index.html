@@ -6,25 +6,42 @@
 </head>
 <body>
     <h1>你好，这是我的网页</h1>
+
     <h2>注册</h2>
     <p>用户名：<input type="text" id="regUsername" placeholder="请输入用户名"></p>
     <p>密码：<input type="password" id="regPassword" placeholder="请输入密码"></p>
     <button id="regBtn">注册</button>
+
     <h2>登录</h2>
     <p>用户名：<input type="text" id="loginUsername" placeholder="请输入用户名"></p>
     <p>密码：<input type="password" id="loginPassword" placeholder="请输入密码"></p>
     <button id="loginBtn">登录</button>
+
     <h2>我的待办</h2>
     <button id="listBtn">查看待办</button>
-    <p>待办内容：<input type="text" id="todoName" placeholder="要做什么"></p>
+    <p>待办内容：<input type="text" id="todoName" placeholder="要做什么"><input type="text" id="todoContent" placeholder="具体信息"</p>
     <button id="addTodoBtn">新增待办</button>
+
     <h2>修改待办</h2>
     <p>待办id：<input type="text" id="editId" placeholder="填要改的id"></p>
     <p>新内容：<input type="text" id="editName" placeholder="填新标题"></p>
     <button id="editBtn">修改</button>
+
     <h2>删除待办</h2>
     <p>待办id：<input type="text" id="delId" placeholder="填要删的id"></p>
     <button id="delBtn">删除</button>
+
+    <h2>我的资料</h2>
+    <p>昵称：<input type="text" id="profileNickname"></p>
+    <p>邮箱：<input type="text" id="profileEmail"></p>
+    <button id="viewProfileBtn">查看资料</button>
+    <button id="saveProfileBtn">保存资料</button>
+
+    <h2>修改密码</h2>
+    <p>旧密码：<input type="password" id="oldPassword"></p>
+    <p>新密码：<input type="password" id="newPassword"></p>
+    <button id="changePwdBtn">修改密码</button>
+
     <h2>退出</h2>
     <button id="logoutBtn">退出登录</button>
 
@@ -61,13 +78,15 @@
     };
     var addTodoBtn = document.getElementById("addTodoBtn");
     addTodoBtn.onclick = async function() {
-        var n = document.getElementById("todoName").value;          // 读标题
+        var n = document.getElementById("todoName").value;
+        var v = document.getElementById("todoContent").value;
         var resp = await fetch("/todo", {                             // POST 到 /todo
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({
                 id: Date.now(),                                       // 用时间戳当 id（不重复）
                 name: n,                                              // 注意是 name，不是 title
+                content:v,
                 done: false
             })
         });
@@ -99,6 +118,42 @@
         var ok = await resp.text();
         alert("删除结果：" + ok);
     };
+
+    var viewProfileBtn = document.getElementById("viewProfileBtn");    // 查看资料：GET /me，用 resp.json() 解析，把值填回两个输入框
+    viewProfileBtn.onclick = async function(){
+        var resp = await fetch("/me");
+        var data = await resp.json();           // 解析成对象
+        document.getElementById("profileNickname").value = data.nickname || "";
+        document.getElementById("profileEmail").value = data.email || "";
+    };
+
+    var saveProfileBtn = document.getElementById("saveProfileBtn");     // 保存资料：PUT /me，读两个输入框的值，JSON.stringify 发出去
+    saveProfileBtn.onclick = async function(){
+        var n = document.getElementById("profileNickname").value;   // 读昵称框
+        var e = document.getElementById("profileEmail").value;      // 读邮箱框
+        var resp = await fetch("/me", {
+            method: "PUT",                                  // 改资料用 PUT
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({nickname: n, email: e})   // 只发这两个字段
+        });
+        var ok = await resp.text();
+        alert("保存结果：" + ok);
+    };
+
+    var changePwdBtn = document.getElementById("changePwdBtn");     // 修改密码：POST /changePassword，读旧/新密码框
+    changePwdBtn.onclick = async function(){
+        var o = document.getElementById("oldPassword").value;
+        var n = document.getElementById("newPassword").value;
+        var resp = await fetch("/changePassword", {
+            method: "POST",                                  // 我后端用的是 @PostMapping
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({oldPassword: o, newPassword: n})   // 字段名对上 DTO
+        });
+        var ok = await resp.text();
+        alert("修改结果：" + ok);
+
+    };
+
     var logoutBtn = document.getElementById("logoutBtn");
     logoutBtn.onclick = async function() {
         var resp = await fetch("/logout");

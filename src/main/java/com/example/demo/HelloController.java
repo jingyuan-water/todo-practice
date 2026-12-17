@@ -1,11 +1,9 @@
 package com.example.demo;
 
 import org.springframework.web.bind.annotation.GetMapping; //启动装置
-import org.springframework.web.bind.annotation.Mapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.demo.TodoMapper;                        //把sql映射建立一下
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Autowired;   //把sql映射建立一下
 import java.util.List;
 
 import org.springframework.web.bind.annotation.PostMapping; //增
@@ -104,6 +102,7 @@ public  class HelloController{
         try{
         return userMapper.insert(user) > 0;
         }catch(Exception e){
+            System.out.println("注册失败: " + e.getMessage());
             return false;
         }
     }
@@ -138,6 +137,55 @@ public  class HelloController{
     public boolean logout(HttpSession session) {
         session.invalidate();
         return true;
+    }
+
+    @PostMapping("/changePassword")
+    public boolean changePassword(@RequestBody ChangePasswordRequest req,HttpSession session){
+        if(session.getAttribute("loginUser")==null){
+        return false;
+    }
+    String me = (String) session.getAttribute("loginUser");
+        QueryWrapper<User> qw = new QueryWrapper<>();
+        qw.eq("username", me);
+        User user = userMapper.selectOne(qw);
+
+        if (user == null) { //没找到
+            return false;
+        }
+        if (!BCrypt.checkpw(req.getOldPassword(), user.getPasswordHash())) {        // 校验旧密码
+            return false;
+        }
+        String newHash = BCrypt.hashpw(req.getNewPassword(), BCrypt.gensalt());      // 新密码哈希后写回
+        user.setPasswordHash(newHash);
+        return userMapper.updateById(user) > 0;
+    }
+    @GetMapping("/me")
+    public User me(HttpSession session) {
+        User user = currentUser(session);
+        if (user != null) user.setPasswordHash(null);   //把密码抹掉
+        return user;   // 查不到时 currentUser 返回 null，这里也直接返回 null，正好
+    }
+
+    @PutMapping("/me")
+    public boolean updateMe(@RequestBody User body, HttpSession session) {
+        User user = currentUser(session);
+        if (user == null) return false;   // 网关/查不到都变成 null，这里转 false
+        user.setNickname(body.getNickname());
+        user.setEmail(body.getEmail());
+        return userMapper.updateById(user) > 0;
+    }
+
+
+    private User currentUser(HttpSession session) {
+        if (session.getAttribute("loginUser") == null) return null;
+        String me = (String) session.getAttribute("loginUser");
+        QueryWrapper<User> qw = new QueryWrapper<>();
+        qw.eq("username", me);
+        User user = userMapper.selectOne(qw);
+        if (user == null) {
+            System.out.println("currentUser: 未找到用户 " + me);
+        }
+        return user;
     }
 
 }

@@ -23,7 +23,7 @@ public class RegisterTest {
         RegisterRequest req = new RegisterRequest();
         req.setUsername("lisi");
         req.setPassword("888888");
-        assertTrue(controller.register(req));
+        assertTrue(controller.register(req).isOk());
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);  // 造一个抓 User 的网兜
         verify(userMapper).insert(captor.capture());                        // 验证 insert 被调用的同时，把参数抓住
         User saved = captor.getValue();                                     // 从网兜里取出那个 User
@@ -38,7 +38,7 @@ public class RegisterTest {
         RegisterRequest req = new RegisterRequest();
         req.setUsername("lisi");
         req.setPassword("888888");
-        assertFalse(controller.register(req));
+        assertFalse(controller.register(req).isOk());
     }
 
 }

@@ -21,7 +21,7 @@ class IntegrationTest {
 
         MockHttpSession session = new MockHttpSession();
 
-        assertTrue(controller.login(req, session));
+        assertTrue(controller.login(req, session).isOk());
         assertEquals("当前登录：zhangsan", controller.whoami(session));
     }
 }

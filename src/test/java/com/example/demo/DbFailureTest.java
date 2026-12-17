@@ -23,7 +23,7 @@ public class DbFailureTest {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");
         when(todoMapper.insert(any(Todo.class))).thenReturn(0);
         Todo todo = new Todo(100L, "买菜", false);
-        assertFalse(controller.addTodo(todo, session));
+        assertFalse(controller.addTodo(todo, session).isOk());
     }
 
     @Test
@@ -37,7 +37,7 @@ public class DbFailureTest {
         ChangePasswordRequest req = new ChangePasswordRequest();
         req.setOldPassword("888888");      // 旧密码必须跟 user 的哈希对得上
         req.setNewPassword("1919810");
-        assertFalse(controller.changePassword(req, session));
+        assertFalse(controller.changePassword(req, session).isOk());
     }
 
 

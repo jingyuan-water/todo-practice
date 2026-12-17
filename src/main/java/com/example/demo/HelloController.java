@@ -44,39 +44,57 @@ public  class HelloController{
         return todoMapper.selectList(qw);                          // 带条件查（null的话全部都会被看到）
 
     }
-    @PostMapping("/todo")   //增
-    public boolean addTodo(@RequestBody Todo todo,HttpSession session) {
+    @PostMapping("/todo")
+    public Result addTodo(@RequestBody Todo todo, HttpSession session) {
         if (session.getAttribute("loginUser") == null) {
-            return false;    // 没登录，直接拦回
+            return Result.fail("请先登录");
         }
-        todo.setOwner((String) session.getAttribute("loginUser")); //防止越权
-        return todoMapper.insert(todo) > 0;
+        if (todo == null || todo.getId() == null || todo.getName() == null || todo.getName().isBlank()) {
+            return Result.fail("请规范输入：标题不能为空，id 必填");
+        }
+        todo.setOwner((String) session.getAttribute("loginUser"));
+        if (todoMapper.insert(todo) > 0) {
+            return Result.ok("新增成功");
+        }
+        return Result.fail("新增失败");
     }
-    @DeleteMapping("/todo/{id}")    //删
-    public boolean deleteTodo(@PathVariable Long id,HttpSession session) {
+
+    @DeleteMapping("/todo/{id}")
+    public Result deleteTodo(@PathVariable Long id, HttpSession session) {
         if (session.getAttribute("loginUser") == null) {
-            return false;
+            return Result.fail("请先登录");
         }
         String me = (String) session.getAttribute("loginUser");
-        Todo old = todoMapper.selectById(id);                     // 按 id 查出这条
+        Todo old = todoMapper.selectById(id);
         if (old == null || !me.equals(old.getOwner())) {
-            return false;
+            return Result.fail("待办不存在或无权删除");
         }
-        return todoMapper.deleteById(id) > 0;
+        if (todoMapper.deleteById(id) > 0) {
+            return Result.ok("删除成功");
+        }
+        return Result.fail("删除失败");
     }
-    @PutMapping("/todo")    //改
-    public boolean updateTodo(@RequestBody Todo todo,HttpSession session) {
+
+    @PutMapping("/todo")
+    public Result updateTodo(@RequestBody Todo todo, HttpSession session) {
         if (session.getAttribute("loginUser") == null) {
-            return false;
+            return Result.fail("请先登录");
         }
-        String me = (String) session.getAttribute("loginUser");  // 我是谁
-        Todo old = todoMapper.selectById(todo.getId());           // 查出库里这条
-        if (old == null || !me.equals(old.getOwner())) {          // 不存在或不是我的 → 拒绝
-            return false;
+        if (todo == null || todo.getId() == null || todo.getName() == null || todo.getName().isBlank()) {
+            return Result.fail("请规范输入：标题不能为空，id 必填");
         }
-        todo.setOwner(me);    // 再盖一次章，防前端伪造 owner
-        return todoMapper.updateById(todo) > 0;
+        String me = (String) session.getAttribute("loginUser");
+        Todo old = todoMapper.selectById(todo.getId());
+        if (old == null || !me.equals(old.getOwner())) {
+            return Result.fail("待办不存在或无权修改");
+        }
+        todo.setOwner(me);
+        if (todoMapper.updateById(todo) > 0) {
+            return Result.ok("修改成功");
+        }
+        return Result.fail("修改失败");
     }
+
     @GetMapping("/todo/{id}")   //查询特定的行（数据）
     public Todo getTodo(@PathVariable Long id,HttpSession session) {
         if (session.getAttribute("loginUser") == null) {
@@ -91,39 +109,38 @@ public  class HelloController{
     }
 
     @PostMapping("/register")
-    public boolean register(@RequestBody RegisterRequest req) {
-        String raw = req.getPassword();
-        String hash = BCrypt.hashpw(raw, BCrypt.gensalt());
-
+    public Result register(@RequestBody RegisterRequest req) {
+        if (req == null || req.getUsername() == null || req.getUsername().isBlank()
+                || req.getPassword() == null || req.getPassword().isBlank()) {
+            return Result.fail("请规范输入：用户名和密码不能为空");
+        }
+        String hash = BCrypt.hashpw(req.getPassword(), BCrypt.gensalt());
         User user = new User();
         user.setUsername(req.getUsername());
         user.setPasswordHash(hash);
-
-        try{
-        return userMapper.insert(user) > 0;
-        }catch(Exception e){
+        try {
+            return userMapper.insert(user) > 0 ? Result.ok("注册成功") : Result.fail("注册失败");
+        } catch (Exception e) {
             System.out.println("注册失败: " + e.getMessage());
-            return false;
+            return Result.fail("注册失败，用户名可能已存在");
         }
     }
+
 
     @PostMapping("/login")
-    public boolean login(@RequestBody RegisterRequest req,HttpSession session) {
+    public Result login(@RequestBody RegisterRequest req, HttpSession session) {
         List<User> users = userMapper.selectList(null);
         User targetUser = users.stream()
-                .filter(user->user.getUsername().equals(req.getUsername()))
+                .filter(user -> user.getUsername().equals(req.getUsername()))
                 .findFirst()
                 .orElse(null);
-        if(targetUser != null){
-            boolean ok = BCrypt.checkpw(req.getPassword(), targetUser.getPasswordHash());
-            if(ok) {
-                session.setAttribute("loginUser", req.getUsername());
-            }
-                return ok;
-            }else{
-                return false;
+        if (targetUser != null && BCrypt.checkpw(req.getPassword(), targetUser.getPasswordHash())) {
+            session.setAttribute("loginUser", req.getUsername());
+            return Result.ok("登录成功");
         }
+        return Result.fail("用户名或密码错误");
     }
+
 
     @GetMapping("/whoami")
     public String whoami(HttpSession session) {
@@ -134,31 +151,32 @@ public  class HelloController{
         return "当前登录：" + user;                          // 当前用户
     }
     @GetMapping("/logout")
-    public boolean logout(HttpSession session) {
+    public Result logout(HttpSession session) {
         session.invalidate();
-        return true;
+        return Result.ok("已退出登录");
     }
 
+
     @PostMapping("/changePassword")
-    public boolean changePassword(@RequestBody ChangePasswordRequest req,HttpSession session){
-        if(session.getAttribute("loginUser")==null){
-        return false;
-    }
-    String me = (String) session.getAttribute("loginUser");
+    public Result changePassword(@RequestBody ChangePasswordRequest req, HttpSession session) {
+        if (session.getAttribute("loginUser") == null) {
+            return Result.fail("请先登录");
+        }
+        String me = (String) session.getAttribute("loginUser");
         QueryWrapper<User> qw = new QueryWrapper<>();
         qw.eq("username", me);
         User user = userMapper.selectOne(qw);
-
-        if (user == null) { //没找到
-            return false;
+        if (user == null) {
+            return Result.fail("用户不存在");
         }
-        if (!BCrypt.checkpw(req.getOldPassword(), user.getPasswordHash())) {        // 校验旧密码
-            return false;
+        if (!BCrypt.checkpw(req.getOldPassword(), user.getPasswordHash())) {
+            return Result.fail("旧密码不正确");
         }
-        String newHash = BCrypt.hashpw(req.getNewPassword(), BCrypt.gensalt());      // 新密码哈希后写回
+        String newHash = BCrypt.hashpw(req.getNewPassword(), BCrypt.gensalt());
         user.setPasswordHash(newHash);
-        return userMapper.updateById(user) > 0;
+        return userMapper.updateById(user) > 0 ? Result.ok("密码修改成功") : Result.fail("修改失败");
     }
+
     @GetMapping("/me")
     public User me(HttpSession session) {
         User user = currentUser(session);
@@ -167,13 +185,16 @@ public  class HelloController{
     }
 
     @PutMapping("/me")
-    public boolean updateMe(@RequestBody User body, HttpSession session) {
+    public Result updateMe(@RequestBody User body, HttpSession session) {
         User user = currentUser(session);
-        if (user == null) return false;   // 网关/查不到都变成 null，这里转 false
+        if (user == null) {
+            return Result.fail("请先登录");
+        }
         user.setNickname(body.getNickname());
         user.setEmail(body.getEmail());
-        return userMapper.updateById(user) > 0;
+        return userMapper.updateById(user) > 0 ? Result.ok("资料更新成功") : Result.fail("更新失败");
     }
+
 
 
     private User currentUser(HttpSession session) {

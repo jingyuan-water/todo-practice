@@ -31,7 +31,7 @@ class OwnerTest {
 
         when(session.getAttribute("loginUser")).thenReturn("zhangsan"); // 当前登录是张三
 
-        boolean result = controller.deleteTodo(999L, session);
+        boolean result = controller.deleteTodo(999L, session).isOk();
 
         assertFalse(result);
         verify(todoMapper, never()).deleteById(999L);

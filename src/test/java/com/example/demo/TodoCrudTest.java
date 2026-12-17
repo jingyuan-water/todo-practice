@@ -25,7 +25,7 @@ public class TodoCrudTest {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");
         when(todoMapper.insert(any(Todo.class))).thenReturn(1);
         Todo todo = new Todo(100L, "买菜", false);
-        assertTrue(controller.addTodo(todo, session));
+        assertTrue(controller.addTodo(todo, session).isOk());
         assertEquals("zhangsan",todo.getOwner());
     }
 
@@ -43,7 +43,7 @@ public class TodoCrudTest {
         todo.setOwner("zhangsan");
         when(todoMapper.selectById(100L)).thenReturn(todo);
         when(todoMapper.deleteById(100L)).thenReturn(1);
-        assertTrue(controller.deleteTodo(100L, session));
+        assertTrue(controller.deleteTodo(100L, session).isOk());
     }
 
     @Test
@@ -54,7 +54,7 @@ public class TodoCrudTest {
         when(todoMapper.selectById(100L)).thenReturn(todo);
         when(todoMapper.updateById(any(Todo.class))).thenReturn(1);
         Todo body = new Todo(100L,"新的待办",true);
-        assertTrue(controller.updateTodo(body, session));
+        assertTrue(controller.updateTodo(body, session).isOk());
         assertEquals("zhangsan", body.getOwner());
     }
 

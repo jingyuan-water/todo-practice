@@ -53,7 +53,7 @@ public class ProfileTest {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");
         when(userMapper.selectOne(any())).thenReturn(user);
         when(userMapper.updateById(any(User.class))).thenReturn(1);
-        assertTrue(controller.updateMe(body, session));
+        assertTrue(controller.updateMe(body, session).isOk());
         assertEquals("金金", user.getNickname());
         assertEquals("jin@example.com", user.getEmail());
         assertEquals("zhangsan", user.getUsername());
@@ -67,7 +67,7 @@ public class ProfileTest {
         body.setEmail("qian@example.com");
         body.setUsername("hacker");
         body.setPasswordHash("hacked");
-        assertFalse(controller.updateMe(body, session));
+        assertFalse(controller.updateMe(body, session).isOk());
         verify(userMapper, never()).updateById(any(User.class));
     }
 

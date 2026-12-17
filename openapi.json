@@ -32,11 +32,11 @@
         },
         "responses": {
           "200": {
-            "description": "true=注册成功；false=用户名已存在或入库失败",
+            "description": "ok=true 注册成功；ok=false 参数不完整、用户名已存在或入库失败",
             "content": {
               "application/json": {
-                "schema": { "type": "boolean" },
-                "example": true
+                "schema": { "$ref": "#/components/schemas/Result" },
+                "example": { "ok": true, "msg": "注册成功" }
               }
             }
           }
@@ -59,11 +59,11 @@
         },
         "responses": {
           "200": {
-            "description": "true=密码正确并盖章；false=用户不存在或密码错误",
+            "description": "ok=true 密码正确并盖章；ok=false 用户不存在或密码错误",
             "content": {
               "application/json": {
-                "schema": { "type": "boolean" },
-                "example": true
+                "schema": { "$ref": "#/components/schemas/Result" },
+                "example": { "ok": true, "msg": "登录成功" }
               }
             }
           }
@@ -94,11 +94,11 @@
         "summary": "退出，作废旧 Session",
         "responses": {
           "200": {
-            "description": "始终返回 true",
+            "description": "始终 ok=true",
             "content": {
               "application/json": {
-                "schema": { "type": "boolean" },
-                "example": true
+                "schema": { "$ref": "#/components/schemas/Result" },
+                "example": { "ok": true, "msg": "已退出登录" }
               }
             }
           }
@@ -140,11 +140,11 @@
         },
         "responses": {
           "200": {
-            "description": "是否新增成功（未登录返回 false）",
+            "description": "ok=true 新增成功；ok=false 未登录或参数不合法",
             "content": {
               "application/json": {
-                "schema": { "type": "boolean" },
-                "example": true
+                "schema": { "$ref": "#/components/schemas/Result" },
+                "example": { "ok": true, "msg": "新增成功" }
               }
             }
           }
@@ -164,11 +164,11 @@
         },
         "responses": {
           "200": {
-            "description": "是否修改成功（不存在或非本人返回 false）",
+            "description": "ok=true 修改成功；ok=false 未登录、不存在或非本人",
             "content": {
               "application/json": {
-                "schema": { "type": "boolean" },
-                "example": true
+                "schema": { "$ref": "#/components/schemas/Result" },
+                "example": { "ok": true, "msg": "修改成功" }
               }
             }
           }
@@ -216,11 +216,11 @@
         ],
         "responses": {
           "200": {
-            "description": "是否删除成功（不存在或非本人返回 false）",
+            "description": "ok=true 删除成功；ok=false 未登录、不存在或非本人",
             "content": {
               "application/json": {
-                "schema": { "type": "boolean" },
-                "example": true
+                "schema": { "$ref": "#/components/schemas/Result" },
+                "example": { "ok": true, "msg": "删除成功" }
               }
             }
           }
@@ -242,11 +242,11 @@
         },
         "responses": {
           "200": {
-            "description": "旧密码错误或未登录返回 false，成功返回 true",
+            "description": "ok=true 修改成功；ok=false 未登录、用户不存在或旧密码错误",
             "content": {
               "application/json": {
-                "schema": { "type": "boolean" },
-                "example": true
+                "schema": { "$ref": "#/components/schemas/Result" },
+                "example": { "ok": true, "msg": "密码修改成功" }
               }
             }
           }
@@ -282,11 +282,11 @@
         },
         "responses": {
           "200": {
-            "description": "未登录返回 false，成功返回 true",
+            "description": "ok=true 更新成功；ok=false 未登录",
             "content": {
               "application/json": {
-                "schema": { "type": "boolean" },
-                "example": true
+                "schema": { "$ref": "#/components/schemas/Result" },
+                "example": { "ok": true, "msg": "资料更新成功" }
               }
             }
           }
@@ -366,10 +366,19 @@
           "email": { "type": "string", "description": "用户邮箱", "example": "31415926@example.com" },
           "passwordHash": {
             "type": "string",
+            "nullable": true,
             "readOnly": true,
-            "description": "经过hash的密码就看不到原本的明文了",
+            "description": "经过hash的密码就看不到原本的明文了，出于安全返回 null",
             "example": null
           }
+        }
+      },
+      "Result": {
+        "type": "object",
+        "description": "接口统一返回结构：ok 表示成败，msg 表示具体提示",
+        "properties": {
+          "ok": { "type": "boolean", "description": "操作是否成功", "example": true },
+          "msg": { "type": "string", "description": "成功或失败的具体提示", "example": "操作成功" }
         }
       }
     }

@@ -13,7 +13,7 @@ public class LogoutTest {
 
         session.setAttribute("loginUser", "zhangsan");
         assertEquals("当前登录：zhangsan",controller.whoami(session));
-        assertTrue(controller.logout(session));
+        assertTrue(controller.logout(session).isOk());
         assertThrows(IllegalStateException.class, () -> session.getAttribute("loginUser"));
 
         MockHttpSession afterLogout = new MockHttpSession();           // 退出后浏览器带的是全新的空 session，门卫应该拦回

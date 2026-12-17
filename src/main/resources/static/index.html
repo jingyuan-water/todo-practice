@@ -55,8 +55,8 @@
             headers: {"Content-Type": "application/json"},   //  告诉后端"我发的是 JSON"
             body: JSON.stringify({username: u, password: p})           //  真正装的数据
         })
-        var ok =await resp.text();
-        alert("注册结果："+ ok);
+        var data = await resp.json();
+        alert(data.msg);
     };
     var loginBtn = document.getElementById("loginBtn");           // 找到 loginBtn
     loginBtn.onclick = async function() {
@@ -67,8 +67,8 @@
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({username: u, password: p})
         });
-        var ok = await resp.text();
-        alert("登录结果：" + ok);                                   // 提示文字也改下
+        var data = await resp.json();
+        alert(data.msg);
     };
     var listBtn = document.getElementById("listBtn");              // 找到新按钮
     listBtn.onclick = async function() {
@@ -90,8 +90,8 @@
                 done: false
             })
         });
-        var ok = await resp.text();
-        alert("新增结果：" + ok);
+        var data = await resp.json();
+        alert(data.msg);
     };
     var editBtn = document.getElementById("editBtn");
     editBtn.onclick = async function() {
@@ -106,8 +106,8 @@
                 done: true                                              // 改成"已完成"
             })
         });
-        var ok = await resp.text();
-        alert("修改结果：" + ok);
+        var data = await resp.json();
+        alert(data.msg);
     };
     var delBtn = document.getElementById("delBtn");
     delBtn.onclick = async function() {
@@ -115,8 +115,8 @@
         var resp = await fetch("/todo/" + idNum, {                     // id 拼在地址里
             method: "DELETE"                                           // 只要方法，不要 body/headers
         });
-        var ok = await resp.text();
-        alert("删除结果：" + ok);
+        var data = await resp.json();
+        alert(data.msg);
     };
 
     var viewProfileBtn = document.getElementById("viewProfileBtn");    // 查看资料：GET /me，用 resp.json() 解析，把值填回两个输入框
@@ -136,8 +136,8 @@
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({nickname: n, email: e})   // 只发这两个字段
         });
-        var ok = await resp.text();
-        alert("保存结果：" + ok);
+        var data = await resp.json();
+        alert(data.msg);
     };
 
     var changePwdBtn = document.getElementById("changePwdBtn");     // 修改密码：POST /changePassword，读旧/新密码框
@@ -149,16 +149,16 @@
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({oldPassword: o, newPassword: n})   // 字段名对上 DTO
         });
-        var ok = await resp.text();
-        alert("修改结果：" + ok);
+        var data = await resp.json();
+        alert(data.msg);
 
     };
 
     var logoutBtn = document.getElementById("logoutBtn");
     logoutBtn.onclick = async function() {
         var resp = await fetch("/logout");
-        var ok = await resp.text();
-        alert("退出结果：" + ok);
+        var data = await resp.json();
+        alert(data.msg);
     };
 
     </script>

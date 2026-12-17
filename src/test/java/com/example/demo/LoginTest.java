@@ -36,7 +36,7 @@ class LoginTest {
         req.setUsername("zhangsan");
         req.setPassword("888888");
 
-        assertTrue(controller.login(req, session));
+        assertTrue(controller.login(req, session).isOk());
     }
 
     @Test
@@ -50,6 +50,6 @@ class LoginTest {
         req.setUsername("zhangsan");
         req.setPassword("1919810");
 
-        assertFalse(controller.login(req, session));
+        assertFalse(controller.login(req, session).isOk());
     }
 }

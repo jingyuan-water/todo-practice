@@ -29,7 +29,7 @@ class ChangePasswordTest {
         ChangePasswordRequest req = new ChangePasswordRequest();
         req.setOldPassword("888888");
         req.setNewPassword("1919810");
-        assertTrue(controller.changePassword(req, session));
+        assertTrue(controller.changePassword(req, session).isOk());
         assertNotEquals(oldHash, user.getPasswordHash());
         assertTrue(BCrypt.checkpw("1919810", user.getPasswordHash()));
     }
@@ -43,13 +43,13 @@ class ChangePasswordTest {
         ChangePasswordRequest req = new ChangePasswordRequest();
         req.setOldPassword("31415926");
         req.setNewPassword("1919810");
-        assertFalse(controller.changePassword(req, session));
+        assertFalse(controller.changePassword(req, session).isOk());
         verify(userMapper, never()).updateById(any(User.class));  // 旧密码错，不去调用真实的库
     }
     @Test
     void notLoginCannotChangePassword() {
         ChangePasswordRequest req = new ChangePasswordRequest();
-        assertFalse(controller.changePassword(req, session));
+        assertFalse(controller.changePassword(req, session).isOk());
         verify(userMapper, never()).updateById(any(User.class));
     }
 

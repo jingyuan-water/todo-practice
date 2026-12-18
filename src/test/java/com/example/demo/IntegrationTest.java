@@ -18,7 +18,7 @@ class IntegrationTest {
     void realLoginWorks() {
         RegisterRequest req = new RegisterRequest();
         req.setUsername("zhangsan");
-        req.setPassword("063649");
+        req.setPassword("888888");
 
         MockHttpSession session = new MockHttpSession();
 

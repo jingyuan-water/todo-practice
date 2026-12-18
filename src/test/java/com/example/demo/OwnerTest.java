@@ -22,6 +22,7 @@ class OwnerTest {
     @InjectMocks
     HelloController controller;
 
+    // 测什么：张三不能删李四的待办，deleteById 从未被调用
     @Test
     void cannotDeleteOthersTodo() {
         Todo t = new Todo(999L,"别人的待办",false);
@@ -37,6 +38,7 @@ class OwnerTest {
         verify(todoMapper, never()).deleteById(999L);
     }
 
+    // 测什么：按 id 查别人的待办返回 null，看不到他人数据
     @Test
     void cannotSeeOthersTodo() {
         Todo t = new Todo(999L, "别人的待办", false);
@@ -47,6 +49,7 @@ class OwnerTest {
         assertNull(controller.getTodo(999L, session));        // 查不到，返回 null
     }
 
+    // 测什么：张三不能改李四的待办，updateById 从未被调用
     @Test
     void cannotUpdateOthersTodo() {
         Todo t = new Todo(999L, "别人的待办", false);

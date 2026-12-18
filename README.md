@@ -140,16 +140,16 @@
 - `LoginTest`：登录成功 / 密码错误 / 用户不存在（`userNotFound`：库里只有 zhangsan，却用 nonexistent 登录 → 返回 `ok=false`，并用 `verify(session, never()).setAttribute(...)` 证明没盖章；该用例也间接验证 `targetUser != null` 的短路挡住了空指针）。
 - `GateTest`：未登录访问受保护接口被拦。
 - `OwnerTest`：越权删除 / 查看 / 修改他人待办均被拒，且 `deleteById` / `updateById` 从未被调用。
-- `ChangePasswordTest`：改密码成功（哈希真的变化）/ 旧密码错 / 未登录。
-- `ProfileTest`：`/me` 用掩码替代密码哈希（断言是 `******`，不是 null 也不是真实值）/ 未登录拒绝 / 改资料只改昵称邮箱（伪造字段被忽略）/ 未登录拒绝修改。
+- `ChangePasswordTest`：改密码成功（哈希真的变化）/ 旧密码错 / 未登录 / 登录了但库里查无此人（防御分支，不写库）。
+- `ProfileTest`：`/me` 用掩码替代密码哈希（断言是 `******`，不是 null 也不是真实值）/ 未登录拒绝 / 改资料只改昵称邮箱（伪造字段被忽略）/ 未登录拒绝修改 / 库里查无此人时 GET 返回 null、PUT 被拒。
 - `DemoApplicationTests`：Spring 上下文能正常加载。
 - `IntegrationTest`：真实 `@SpringBootTest` 下登录链路。
-- `RegisterTest`：注册成功（密码存的是哈希，不是明文）/ 重复注册被拒。
-- `TodoCrudTest`：新增时 owner 盖章 / 查不存在的待办 / 删自己的 / 改自己的 / 查列表。
-- `InvalidParamTest`：空格标题、id 为 null 的新增/修改均返回 `ok=false`；用 `verify never` 证明没有写库、也没有带着 null id 查库（校验在查库之前）。
-- `LogoutTest`：退出后 Session 作废，再访问受保护接口被拦。
-- `DbFailureTest`：数据库 insert / updateById 失败时返回 `ok=false`（不能伪造成功）。
-- 共 30 个测试方法，本机一次全量运行全部通过（`30 tests passed`）。断言用 `result.isOk()` 取成败（接口已统一返回 Result），并用 `verify(..., never())` 核对数据库未被误改（垃圾数据不入库、越权不写库），不只打印响应。
+- `RegisterTest`：注册成功（密码存的是哈希，不是明文）/ 重复注册被拒 / 用户名为空格与密码为空分别被拒（两种非法参数分开测，互不干扰）。
+- `TodoCrudTest`：新增时 owner 盖章 / 查不存在的待办 / 删自己的 / 改自己的 / 查列表 / 抓住 `QueryWrapper` 证明列表查询带 owner 条件 / 删改不存在的待办被拒 / 按 id 查到自己的待办返回数据。
+- `InvalidParamTest`：空格标题、id 为 null 的新增/修改均返回 `ok=false`（校验在查库之前）/ 三个写接口未登录时被拒且不写库。
+- `LogoutTest`：退出后 Session 作废，再访问受保护接口被拦 / 未登录 `whoami` 返回"未登录"。
+- `DbFailureTest`：六个写库接口的 insert / deleteById / updateById 返回 0 时都返回 `ok=false`（不能伪造成功）。
+- 共 48 个测试方法，本机一次全量运行全部通过（`48 tests passed`）。每个测试方法上方都加了一行 `// 测什么：…` 的中文小批注，说明该用例验证哪个场景；原有行内注释保持不动，本身已有方法级说明的用例不重复添加。断言用 `result.isOk()` 取成败（接口已统一返回 Result），并用 `verify(..., never())` 核对数据库未被误改（垃圾数据不入库、越权不写库），不只打印响应。
 
 ## 设计说明
 
@@ -170,7 +170,7 @@
 | 3. 网页登录与鉴权 | 完成 | 注册/登录/退出/资料/改密码 + 未登录拦截 + owner 隔离 |
 | 4. Apifox 文档与调试 | 完成 | 12 接口 + 调试用例已导出；导出文件已脱敏，只含占位账号密码；已验证正常 / 未登录 / 越权三类访问 |
 | 5. Docker | 选学，未做 | 已按考核提供本机启动/停止步骤 |
-| 测试与异常处理 | 完成 | 30 项通过，含非法参数/目标不存在/用户不存在/越权访问与修改等失败分支 |
+| 测试与异常处理 | 完成 | 48 项通过，含非法参数/目标不存在/用户不存在/越权访问与修改/数据库写失败等失败分支；每个用例带一行中文批注说明测什么 |
 | 提交内容 | 完成 | 独立公开仓库 + 源码 + 脚本 + 配置示例 + 用例 + 测试 + README |
 
 **收尾说明（已完成，非遗留）**

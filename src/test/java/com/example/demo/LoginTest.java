@@ -25,34 +25,37 @@ class LoginTest {
     @InjectMocks
     HelloController controller;
 
+    // 测什么：用户名密码都正确时登录成功
     @Test
     void correctPassword() {
         User u = new User();
         u.setUsername("zhangsan");
-        u.setPasswordHash(BCrypt.hashpw("888888", BCrypt.gensalt()));
+        u.setPasswordHash(BCrypt.hashpw("063649", BCrypt.gensalt()));
         when(userMapper.selectList(null)).thenReturn(List.of(u));
 
         RegisterRequest req = new RegisterRequest();
         req.setUsername("zhangsan");
-        req.setPassword("888888");
+        req.setPassword("063649");
 
         assertTrue(controller.login(req, session).isOk());
     }
 
+    // 测什么：用户名对但密码错时登录失败
     @Test
     void wrongPassword() {
         User u = new User();
         u.setUsername("zhangsan");
-        u.setPasswordHash(BCrypt.hashpw("888888", BCrypt.gensalt()));
+        u.setPasswordHash(BCrypt.hashpw("063649", BCrypt.gensalt()));
         when(userMapper.selectList(null)).thenReturn(List.of(u));
 
         RegisterRequest req = new RegisterRequest();
         req.setUsername("zhangsan");
-        req.setPassword("1919810");
+        req.setPassword("4195727");
 
         assertFalse(controller.login(req, session).isOk());
     }
 
+    // 测什么：用户根本不存在时登录失败，且不给 Session 盖章
     @Test
     void userNotFound() {
         User u = new User();

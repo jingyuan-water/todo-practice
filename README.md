@@ -137,7 +137,7 @@
 
 **自动化测试（JUnit 5 + Mockito）**
 - `BcryptTest`：哈希正确校验（60 字符、明文不等于哈希、checkpw 正确/错误）。
-- `LoginTest`：登录成功 / 密码错误。
+- `LoginTest`：登录成功 / 密码错误 / 用户不存在（`userNotFound`：库里只有 zhangsan，却用 nonexistent 登录 → 返回 `ok=false`，并用 `verify(session, never()).setAttribute(...)` 证明没盖章；该用例也间接验证 `targetUser != null` 的短路挡住了空指针）。
 - `GateTest`：未登录访问受保护接口被拦。
 - `OwnerTest`：越权删除 / 查看 / 修改他人待办均被拒，且 `deleteById` / `updateById` 从未被调用。
 - `ChangePasswordTest`：改密码成功（哈希真的变化）/ 旧密码错 / 未登录。
@@ -149,7 +149,7 @@
 - `InvalidParamTest`：空格标题、id 为 null 的新增/修改均返回 `ok=false`；用 `verify never` 证明没有写库、也没有带着 null id 查库（校验在查库之前）。
 - `LogoutTest`：退出后 Session 作废，再访问受保护接口被拦。
 - `DbFailureTest`：数据库 insert / updateById 失败时返回 `ok=false`（不能伪造成功）。
-- 共 29 个测试方法，本机一次全量运行全部通过（`29 tests passed`）。断言用 `result.isOk()` 取成败（接口已统一返回 Result），并用 `verify(..., never())` 核对数据库未被误改（垃圾数据不入库、越权不写库），不只打印响应。
+- 共 30 个测试方法，本机一次全量运行全部通过（`30 tests passed`）。断言用 `result.isOk()` 取成败（接口已统一返回 Result），并用 `verify(..., never())` 核对数据库未被误改（垃圾数据不入库、越权不写库），不只打印响应。
 
 ## 设计说明
 
@@ -170,7 +170,7 @@
 | 3. 网页登录与鉴权 | 完成 | 注册/登录/退出/资料/改密码 + 未登录拦截 + owner 隔离 |
 | 4. Apifox 文档与调试 | 完成 | 12 接口 + 调试用例已导出；导出文件已脱敏，只含占位账号密码；已验证正常 / 未登录 / 越权三类访问 |
 | 5. Docker | 选学，未做 | 已按考核提供本机启动/停止步骤 |
-| 测试与异常处理 | 完成 | 29 项通过，含非法参数/目标不存在/越权访问与修改等失败分支 |
+| 测试与异常处理 | 完成 | 30 项通过，含非法参数/目标不存在/用户不存在/越权访问与修改等失败分支 |
 | 提交内容 | 完成 | 独立公开仓库 + 源码 + 脚本 + 配置示例 + 用例 + 测试 + README |
 
 **收尾说明（已完成，非遗留）**

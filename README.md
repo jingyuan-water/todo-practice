@@ -47,7 +47,7 @@
 | POST | `/register` | 注册，Body 为 `{"username":"...","password":"..."}` | 否 |
 | POST | `/login` | 登录，Body 同上，成功写入 Session | 否 |
 | POST | `/changePassword` | 修改密码，Body 为 `{"oldPassword":"...","newPassword":"..."}` | 是 |
-| GET | `/me` | 查看个人信息（密码哈希抹成 null） | 是 |
+| GET | `/me` | 查看个人信息（密码哈希以掩码 `******` 替代，不泄露真实 hash） | 是 |
 | PUT | `/me` | 修改个人信息，Body 为 `{"nickname":"...","email":"..."}` | 是 |
 | GET | `/whoami` | 查看当前登录用户 | 否 |
 | GET | `/logout` | 退出，作废整个 Session | 是 |
@@ -105,7 +105,7 @@
 | GET /todo / GET /todo/{id} | id 放 Path 参数 | 返回数组 / 单条对象，owner 正确 |
 | PUT /todo | 整条对象带 id 回传 | `{"ok":true,"msg":"修改成功"}`，单条详情复核三个字段全部更新 |
 | DELETE /todo/{id} | id 放 Path 参数 | `{"ok":true,"msg":"删除成功"}`，再查列表变 `[]` |
-| GET /me / PUT /me | `{"nickname":"...","email":"..."}` | `passwordHash` 为 `null`；PUT 返回 `{"ok":true,"msg":"资料更新成功"}`，改后 GET 是新值 |
+| GET /me / PUT /me | `{"nickname":"...","email":"..."}` | `passwordHash` 为掩码 `"******"`（不返回真实 hash）；PUT 返回 `{"ok":true,"msg":"资料更新成功"}`，改后 GET 是新值 |
 | POST /changePassword | `{"oldPassword":"...","newPassword":"..."}` | 成功 `{"ok":true,"msg":"密码修改成功"}`；旧密码错 msg"旧密码不正确"；新密码可登录、旧密码失效 |
 | GET /logout | 无需参数 | `{"ok":true,"msg":"已退出登录"}`，随后 whoami 为 `未登录` |
 | 越权访问：PUT /todo、DELETE /todo/{id} | 登录 `demo_apifox` 后，尝试改 / 删 `demo_other` 名下待办的 id | `{"ok":false,"msg":"待办不存在或无权修改"}` / `"待办不存在或无权删除"`，数据仍在 |
@@ -120,7 +120,7 @@
 - 注册：新用户名 → `ok=true`/msg"注册成功"；空参数 → msg"请规范输入"；重复用户名 → `ok=false`/msg"注册失败"（UNIQUE + try-catch）。
 - 登录：正确密码 → `ok=true`/msg"登录成功" 且 `/whoami` 显示用户名；错密码 → msg"用户名或密码错误"（提示笼统，不暴露用户名是否存在）。
 - 修改密码：旧密码正确 → msg"密码修改成功"，随后新密码登录成功、旧密码登录失败；旧密码错误 → msg"旧密码不正确" 且不写库。查 `todo_user` 表确认 `password_hash` 是 60 位 BCrypt 哈希，不是明文。
-- 个人信息：`GET /me` 返回 nickname/email，`passwordHash` 为 `null`；`PUT /me` 返回 msg"资料更新成功"，再次 GET 是新值；未登录两个接口都拒绝。
+- 个人信息：`GET /me` 返回 nickname/email，`passwordHash` 为掩码 `"******"`（真实 BCrypt 哈希不出库、不出现在响应里，前端拿不到）；`PUT /me` 返回 msg"资料更新成功"，再次 GET 是新值；未登录两个接口都拒绝。
 
 **待办**
 - 门卫：未登录访问 `/todo` → 返回空 body；登录后无数据 → `[]`。
@@ -141,7 +141,7 @@
 - `GateTest`：未登录访问受保护接口被拦。
 - `OwnerTest`：越权删除 / 查看 / 修改他人待办均被拒，且 `deleteById` / `updateById` 从未被调用。
 - `ChangePasswordTest`：改密码成功（哈希真的变化）/ 旧密码错 / 未登录。
-- `ProfileTest`：`/me` 抹掉密码哈希 / 未登录拒绝 / 改资料只改昵称邮箱（伪造字段被忽略）/ 未登录拒绝修改。
+- `ProfileTest`：`/me` 用掩码替代密码哈希（断言是 `******`，不是 null 也不是真实值）/ 未登录拒绝 / 改资料只改昵称邮箱（伪造字段被忽略）/ 未登录拒绝修改。
 - `DemoApplicationTests`：Spring 上下文能正常加载。
 - `IntegrationTest`：真实 `@SpringBootTest` 下登录链路。
 - `RegisterTest`：注册成功（密码存的是哈希，不是明文）/ 重复注册被拒。

@@ -366,10 +366,9 @@
           "email": { "type": "string", "description": "用户邮箱", "example": "31415926@example.com" },
           "passwordHash": {
             "type": "string",
-            "nullable": true,
             "readOnly": true,
-            "description": "经过hash的密码就看不到原本的明文了，出于安全返回 null",
-            "example": null
+            "description": "出于安全不返回真实哈希，仅返回掩码 ******",
+            "example": "******"
           }
         }
       },

@@ -27,7 +27,7 @@ public class ProfileTest {
         when(userMapper.selectOne(any())).thenReturn(user);
         User result = controller.me(session);
         assertEquals("金金", result.getNickname());   // 证明资料查到了
-        assertNull(result.getPasswordHash());          // 关键：密码被抹掉
+        assertEquals("******", result.getPasswordHash());   // 关键：哈希被掩码替代
     }
 
     @Test

@@ -180,7 +180,7 @@ public  class HelloController{
     @GetMapping("/me")
     public User me(HttpSession session) {
         User user = currentUser(session);
-        if (user != null) user.setPasswordHash(null);   //把密码抹掉
+        if (user != null) user.setPasswordHash("******");   // 用掩码替代真实哈希，不泄露
         return user;   // 查不到时 currentUser 返回 null，这里也直接返回 null，正好
     }
 

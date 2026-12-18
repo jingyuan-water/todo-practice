@@ -13,7 +13,7 @@ class IntegrationTest {
     @Autowired
     HelloController controller;
 
-    // 测什么：真实 Spring 环境下登录成功，Session 盖章后 whoami 显示用户名
+    //真实 Spring 环境下登录成功，Session 盖章后 whoami 显示用户名
     @Test
     void realLoginWorks() {
         RegisterRequest req = new RegisterRequest();

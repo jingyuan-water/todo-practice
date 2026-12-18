@@ -18,7 +18,7 @@ public class DbFailureTest {
     @Mock HttpSession session;
     @InjectMocks HelloController controller;
 
-    // 测什么：insert 返回 0 时新增失败，不谎报成功
+    //insert 返回 0 时新增失败，不谎报成功
     @Test
     void addTodoFailsWhenInsertReturnsZero() {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");
@@ -27,7 +27,7 @@ public class DbFailureTest {
         assertFalse(controller.addTodo(todo, session).isOk());
     }
 
-    // 测什么：改密码时 updateById 返回 0 也返回失败，旧密码要对得上哈希才能走到这步
+    //改密码时 updateById 返回 0 也返回失败，旧密码要对得上哈希才能走到这步
     @Test
     void changePasswordFailsWhenUpdateReturnsZero() {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");
@@ -42,7 +42,7 @@ public class DbFailureTest {
         assertFalse(controller.changePassword(req, session).isOk());
     }
 
-    // 测什么：deleteById 返回 0 时删除失败，不返回 ok
+    //deleteById 返回 0 时删除失败，不返回 ok
     @Test
     void deleteTodoFailsWhenDeleteReturnsZero() {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");
@@ -53,7 +53,7 @@ public class DbFailureTest {
         assertFalse(controller.deleteTodo(100L, session).isOk());
     }
 
-    // 测什么：updateById 返回 0 时修改失败，不返回 ok
+    //updateById 返回 0 时修改失败，不返回 ok
     @Test
     void updateTodoFailsWhenUpdateReturnsZero() {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");
@@ -65,7 +65,7 @@ public class DbFailureTest {
         assertFalse(controller.updateTodo(body, session).isOk());
     }
 
-    // 测什么：注册时 insert 返回 0 返回"注册失败"
+    //注册时 insert 返回 0 返回"注册失败"
     @Test
     void registerFailsWhenInsertReturnsZero() {
         RegisterRequest req = new RegisterRequest();
@@ -75,7 +75,7 @@ public class DbFailureTest {
         assertFalse(controller.register(req).isOk());
     }
 
-    // 测什么：改资料时 updateById 返回 0 返回"更新失败"
+    //改资料时 updateById 返回 0 返回"更新失败"
     @Test
     void updateMeFailsWhenUpdateReturnsZero() {
         User user = new User();

@@ -16,7 +16,7 @@ public class ProfileTest {
     @Mock HttpSession session;
     @InjectMocks HelloController controller;
 
-    // 测什么：GET /me 返回昵称邮箱，且 passwordHash 被掩码替换
+    //GET /me 返回昵称邮箱，且 passwordHash 被掩码替换
     @Test
     void meReturnsProfileWithoutPasswordHash() {
         User user = new User();
@@ -31,7 +31,7 @@ public class ProfileTest {
         assertEquals("******", result.getPasswordHash());   // 关键：哈希被掩码替代
     }
 
-    // 测什么：未登录 GET /me 返回 null，且根本没查库
+    //未登录 GET /me 返回 null，且根本没查库
     @Test
     void meWithoutLoginReturnsNull() {
         User result = controller.me(session); // session 不打桩 → getAttribute 默认返回 null（未登录）
@@ -39,7 +39,7 @@ public class ProfileTest {
         verify(userMapper, never()).selectOne(any());   //证明成功拦截了
     }
 
-    // 测什么：PUT /me 只改昵称和邮箱，伪造的用户名和密码哈希被忽略
+    //PUT /me 只改昵称和邮箱，伪造的用户名和密码哈希被忽略
     @Test
     void updateMeOnlyChangesNicknameAndEmail() {
         User user = new User();
@@ -63,7 +63,7 @@ public class ProfileTest {
         assertEquals("old_hash", user.getPasswordHash());
     }
 
-    // 测什么：未登录 PUT /me 被拒，且不写库
+    //未登录 PUT /me 被拒，且不写库
     @Test
     void updateMeWithoutLoginRejected() {
         User body = new User();
@@ -75,7 +75,7 @@ public class ProfileTest {
         verify(userMapper, never()).updateById(any(User.class));
     }
 
-    // 测什么：登录了但库里查无此人时，GET /me 返回 null
+    //登录了但库里查无此人时，GET /me 返回 null
     @Test
     void meWithoutDbUserReturnsNull() {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");
@@ -83,7 +83,7 @@ public class ProfileTest {
         assertNull(controller.me(session));
     }
 
-    // 测什么：库里查无此人时，PUT /me 被拒且不写库
+    //库里查无此人时，PUT /me 被拒且不写库
     @Test
     void updateMeWithoutDbUserRejected() {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");

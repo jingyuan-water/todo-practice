@@ -17,7 +17,7 @@ class ChangePasswordTest {
     @Mock HttpSession session;
     @InjectMocks HelloController controller;
 
-    // 测什么：旧密码正确时改密码成功，哈希真的变了且新密码能通过 checkpw
+    //旧密码正确时改密码成功，哈希真的变了且新密码能通过 checkpw
     @Test
     void correctOldPasswordChangesHash() {
         User user = new User();
@@ -34,7 +34,7 @@ class ChangePasswordTest {
         assertNotEquals(oldHash, user.getPasswordHash());
         assertTrue(BCrypt.checkpw("4195727", user.getPasswordHash()));
     }
-    // 测什么：旧密码错误时改密码被拒，且不调用 updateById 写库
+    //旧密码错误时改密码被拒，且不调用 updateById 写库
     @Test
     void wrongOldPasswordRejected() {
         User user = new User();
@@ -48,7 +48,7 @@ class ChangePasswordTest {
         assertFalse(controller.changePassword(req, session).isOk());
         verify(userMapper, never()).updateById(any(User.class));  // 旧密码错，不去调用真实的库
     }
-    // 测什么：没登录就改密码被拒，且不写库
+    //没登录就改密码被拒，且不写库
     @Test
     void notLoginCannotChangePassword() {
         ChangePasswordRequest req = new ChangePasswordRequest();

@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BcryptTest {
 
-    // 测什么：BCrypt 哈希固定 60 字符、不是明文，正确密码和错误密码都能被 checkpw 分辨
+    //BCrypt 哈希固定 60 字符、不是明文，正确密码和错误密码都能被 checkpw 分辨
     @Test
     void hashAndCheck() {
         String raw = "063649";

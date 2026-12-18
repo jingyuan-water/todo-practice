@@ -21,7 +21,7 @@ public class TodoCrudTest {
     @Mock HttpSession session;
     @InjectMocks HelloController controller;
 
-    // 测什么：新增待办时 owner 由 Session 盖章，不是前端传的
+    //新增待办时 owner 由 Session 盖章，不是前端传的
     @Test
     void addTodoStampsOwnerFromSession() {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");
@@ -31,7 +31,7 @@ public class TodoCrudTest {
         assertEquals("zhangsan",todo.getOwner());
     }
 
-    // 测什么：按 id 查不存在的待办返回 null
+    //按 id 查不存在的待办返回 null
     @Test
     void getMissingTodoReturnsNull() {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");
@@ -39,7 +39,7 @@ public class TodoCrudTest {
         assertNull(result);
     }
 
-    // 测什么：删除自己的待办成功
+    //删除自己的待办成功
     @Test
     void deleteOwnTodoSucceeds() {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");
@@ -50,7 +50,7 @@ public class TodoCrudTest {
         assertTrue(controller.deleteTodo(100L, session).isOk());
     }
 
-    // 测什么：修改自己的待办成功，且 owner 保持为当前用户
+    //修改自己的待办成功，且 owner 保持为当前用户
     @Test
     void updateOwnTodoSucceeds() {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");
@@ -63,7 +63,7 @@ public class TodoCrudTest {
         assertEquals("zhangsan", body.getOwner());
     }
 
-    // 测什么：列表接口只返回当前用户的数据
+    //列表接口只返回当前用户的数据
     @Test
     void todoReturnsOnlyMyList() {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");
@@ -76,7 +76,7 @@ public class TodoCrudTest {
         assertEquals("买菜", result.get(0).getName());
     }
 
-    // 测什么：抓住传给 selectList 的 QueryWrapper，证明查询带上了 owner 条件
+    //抓住传给 selectList 的 QueryWrapper，证明查询带上了 owner 条件
     @Test
     @SuppressWarnings({"rawtypes", "unchecked"})
     void listQueryFiltersByOwner() {
@@ -88,7 +88,7 @@ public class TodoCrudTest {
         assertTrue(captor.getValue().getSqlSegment().contains("owner"));
     }
 
-    // 测什么：删除不存在的待办被拒，且不调用 deleteById
+    //删除不存在的待办被拒，且不调用 deleteById
     @Test
     void deleteMissingTodoRejected() {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");
@@ -97,7 +97,7 @@ public class TodoCrudTest {
 
     }
 
-    // 测什么：修改不存在的待办被拒，且不写库
+    //修改不存在的待办被拒，且不写库
     @Test
     void updateMissingTodoRejected() {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");
@@ -106,7 +106,7 @@ public class TodoCrudTest {
         verify(todoMapper, never()).updateById(any(Todo.class));
     }
 
-    // 测什么：按 id 查到自己的待办时返回该条数据
+    //按 id 查到自己的待办时返回该条数据
     @Test
     void getOwnTodoReturnsIt() {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");

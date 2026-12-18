@@ -17,7 +17,7 @@ public class RegisterTest {
     @Mock UserMapper userMapper;
     @InjectMocks HelloController controller;
 
-    // 测什么：注册成功，且库里存的是 BCrypt 哈希而不是明文密码
+    //注册成功，且库里存的是 BCrypt 哈希而不是明文密码
     @Test
     void registerSuccessStoresHashedPassword() {
         when(userMapper.insert(any(User.class))).thenReturn(1);
@@ -33,7 +33,7 @@ public class RegisterTest {
         assertTrue(BCrypt.checkpw("063649", saved.getPasswordHash()));
     }
 
-    // 测什么：用户名重复（insert 抛异常）时返回注册失败
+    //用户名重复（insert 抛异常）时返回注册失败
     @Test
     void duplicateRegisterRejected() {
         when(userMapper.insert(any(User.class))).thenThrow(new RuntimeException("Duplicate entry"));
@@ -43,7 +43,7 @@ public class RegisterTest {
         assertFalse(controller.register(req).isOk());
     }
 
-    // 测什么：用户名全是空格时注册被拒、不写库（密码是合法值，单独验证用户名这一半）
+    //用户名全是空格时注册被拒、不写库（密码是合法值，单独验证用户名这一半）
     @Test
     void blankUsernameRejected() {
         RegisterRequest req = new RegisterRequest();
@@ -53,7 +53,7 @@ public class RegisterTest {
         verify(userMapper, never()).insert(any(User.class));
     }
 
-    // 测什么：密码为空时注册被拒、不写库（用户名是合法值，单独验证密码这一半）
+    //密码为空时注册被拒、不写库（用户名是合法值，单独验证密码这一半）
     @Test
     void blankPasswordRejected() {
         RegisterRequest req = new RegisterRequest();

@@ -25,7 +25,7 @@ class LoginTest {
     @InjectMocks
     HelloController controller;
 
-    // 测什么：用户名密码都正确时登录成功
+    //用户名密码都正确时登录成功
     @Test
     void correctPassword() {
         User u = new User();
@@ -40,7 +40,7 @@ class LoginTest {
         assertTrue(controller.login(req, session).isOk());
     }
 
-    // 测什么：用户名对但密码错时登录失败
+    //用户名对但密码错时登录失败
     @Test
     void wrongPassword() {
         User u = new User();
@@ -55,7 +55,7 @@ class LoginTest {
         assertFalse(controller.login(req, session).isOk());
     }
 
-    // 测什么：用户根本不存在时登录失败，且不给 Session 盖章
+    //用户根本不存在时登录失败，且不给 Session 盖章
     @Test
     void userNotFound() {
         User u = new User();

@@ -6,7 +6,7 @@ import org.springframework.mock.web.MockHttpSession;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class LogoutTest {
-    // 测什么：退出后原 Session 作废，新的空 Session 访问 /todo 被门卫拦回
+    //退出后原 Session 作废，新的空 Session 访问 /todo 被门卫拦回
     @Test
     void logoutThenCannotAccessProtectedApi() {
         MockHttpSession session = new MockHttpSession();   // 真行为的假 session
@@ -22,7 +22,7 @@ public class LogoutTest {
         assertNull(controller.todo(afterLogout));
     }
 
-    // 测什么：未登录访问 whoami 返回"未登录"，不泄露用户
+    //未登录访问 whoami 返回"未登录"，不泄露用户
     @Test
     void whoamiWithoutLoginSaysNotLogin() {
         MockHttpSession session = new MockHttpSession();

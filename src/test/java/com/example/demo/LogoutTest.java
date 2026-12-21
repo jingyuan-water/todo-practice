@@ -10,7 +10,9 @@ public class LogoutTest {
     @Test
     void logoutThenCannotAccessProtectedApi() {
         MockHttpSession session = new MockHttpSession();   // 真行为的假 session
-        HelloController controller = new HelloController();
+        AuthController controller = new AuthController();   // 管 whoami / logout
+        TodoController todoController = new TodoController();        // 管 todo
+
 
         session.setAttribute("loginUser", "zhangsan");
         assertEquals("当前登录：zhangsan",controller.whoami(session));
@@ -19,14 +21,14 @@ public class LogoutTest {
 
         MockHttpSession afterLogout = new MockHttpSession();           // 退出后浏览器带的是全新的空 session，门卫应该拦回
         assertNull(afterLogout.getAttribute("loginUser"));
-        assertNull(controller.todo(afterLogout));
+        assertNull(todoController.todo(afterLogout));
     }
 
     //未登录访问 whoami 返回"未登录"，不泄露用户
     @Test
     void whoamiWithoutLoginSaysNotLogin() {
         MockHttpSession session = new MockHttpSession();
-        HelloController controller = new HelloController();
+        AuthController controller = new AuthController();
         assertEquals("未登录", controller.whoami(session));
     }
 

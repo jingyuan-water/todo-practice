@@ -14,8 +14,11 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class RegisterTest {
-    @Mock UserMapper userMapper;
-    @InjectMocks HelloController controller;
+    @Mock
+    UserMapper userMapper;
+
+    @InjectMocks
+    AuthController controller;;
 
     //注册成功，且库里存的是 BCrypt 哈希而不是明文密码
     @Test

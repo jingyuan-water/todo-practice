@@ -14,7 +14,7 @@ import static org.mockito.Mockito.*;
 public class InvalidParamTest {
     @Mock TodoMapper todoMapper;
     @Mock HttpSession session;
-    @InjectMocks HelloController controller;
+    @InjectMocks TodoController controller;
 
     //标题全是空格的新增被拒，垃圾数据不入库
     @Test

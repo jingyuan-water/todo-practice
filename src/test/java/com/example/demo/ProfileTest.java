@@ -14,7 +14,7 @@ import static org.mockito.Mockito.*;
 public class ProfileTest {
     @Mock UserMapper userMapper;
     @Mock HttpSession session;
-    @InjectMocks HelloController controller;
+    @InjectMocks UserController controller;
 
     //GET /me 返回昵称邮箱，且 passwordHash 被掩码替换
     @Test

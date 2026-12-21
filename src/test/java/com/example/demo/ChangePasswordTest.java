@@ -15,7 +15,7 @@ import static org.mockito.Mockito.*;
 class ChangePasswordTest {
     @Mock UserMapper userMapper;
     @Mock HttpSession session;
-    @InjectMocks HelloController controller;
+    @InjectMocks UserController controller;
 
     //旧密码正确时改密码成功，哈希真的变了且新密码能通过 checkpw
     @Test

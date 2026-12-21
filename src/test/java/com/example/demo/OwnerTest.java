@@ -13,14 +13,11 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class OwnerTest {
 
-    @Mock
-    TodoMapper todoMapper;
+    @Mock TodoMapper todoMapper;
 
-    @Mock
-    HttpSession session;
+    @Mock HttpSession session;
 
-    @InjectMocks
-    HelloController controller;
+    @InjectMocks TodoController controller;
 
     //张三不能删李四的待办，deleteById 从未被调用
     @Test

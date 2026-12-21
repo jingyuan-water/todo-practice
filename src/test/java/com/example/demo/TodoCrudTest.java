@@ -19,7 +19,7 @@ import java.util.Arrays;
 public class TodoCrudTest {
     @Mock TodoMapper todoMapper;
     @Mock HttpSession session;
-    @InjectMocks HelloController controller;
+    @InjectMocks TodoController controller;
 
     //新增待办时 owner 由 Session 盖章，不是前端传的
     @Test

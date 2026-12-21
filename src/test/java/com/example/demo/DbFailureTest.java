@@ -16,7 +16,10 @@ public class DbFailureTest {
     @Mock TodoMapper todoMapper;
     @Mock UserMapper userMapper;
     @Mock HttpSession session;
-    @InjectMocks HelloController controller;
+    @InjectMocks AuthController authController;      // register
+    @InjectMocks UserController userController;      // changePassword / updateMe
+    @InjectMocks TodoController todoController;      // addTodo / deleteTodo / updateTodo
+
 
     //insert 返回 0 时新增失败，不谎报成功
     @Test
@@ -24,7 +27,7 @@ public class DbFailureTest {
         when(session.getAttribute("loginUser")).thenReturn("zhangsan");
         when(todoMapper.insert(any(Todo.class))).thenReturn(0);
         Todo todo = new Todo(100L, "买菜", false);
-        assertFalse(controller.addTodo(todo, session).isOk());
+        assertFalse(todoController.addTodo(todo, session).isOk());
     }
 
     //改密码时 updateById 返回 0 也返回失败，旧密码要对得上哈希才能走到这步
@@ -39,7 +42,7 @@ public class DbFailureTest {
         ChangePasswordRequest req = new ChangePasswordRequest();
         req.setOldPassword("063649");      // 旧密码必须跟 user 的哈希对得上
         req.setNewPassword("4195727");
-        assertFalse(controller.changePassword(req, session).isOk());
+        assertFalse(userController.changePassword(req, session).isOk());
     }
 
     //deleteById 返回 0 时删除失败，不返回 ok
@@ -50,7 +53,7 @@ public class DbFailureTest {
         t.setOwner("zhangsan");
         when(todoMapper.selectById(100L)).thenReturn(t);
         when(todoMapper.deleteById(100L)).thenReturn(0);
-        assertFalse(controller.deleteTodo(100L, session).isOk());
+        assertFalse(todoController.deleteTodo(100L, session).isOk());
     }
 
     //updateById 返回 0 时修改失败，不返回 ok
@@ -62,7 +65,7 @@ public class DbFailureTest {
         when(todoMapper.selectById(100L)).thenReturn(old);
         when(todoMapper.updateById(any(Todo.class))).thenReturn(0);
         Todo body = new Todo(100L, "新的", true);
-        assertFalse(controller.updateTodo(body, session).isOk());
+        assertFalse(todoController.updateTodo(body, session).isOk());
     }
 
     //注册时 insert 返回 0 返回"注册失败"
@@ -72,7 +75,7 @@ public class DbFailureTest {
         req.setUsername("lisi");
         req.setPassword("063649");
         when(userMapper.insert(any(User.class))).thenReturn(0);
-        assertFalse(controller.register(req).isOk());
+        assertFalse(authController.register(req).isOk());
     }
 
     //改资料时 updateById 返回 0 返回"更新失败"
@@ -85,7 +88,7 @@ public class DbFailureTest {
         when(userMapper.updateById(any(User.class))).thenReturn(0);
         User body = new User();
         body.setNickname("金金");
-        assertFalse(controller.updateMe(body, session).isOk());
+        assertFalse(userController.updateMe(body, session).isOk());
     }
 
 }

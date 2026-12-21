@@ -11,7 +11,7 @@ class GateTest {
     //未登录访问 /todo 列表被门卫拦回 null；mapper 没注入，没拦就会 NPE
     @Test
     void notLoginCannotSeeTodo() {
-        HelloController controller = new HelloController();
+        TodoController controller = new TodoController();
 
         HttpSession session = mock(HttpSession.class);     // 造一个假 session
 

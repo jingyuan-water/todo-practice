@@ -23,7 +23,7 @@ class LoginTest {
     HttpSession session;
 
     @InjectMocks
-    HelloController controller;
+    AuthController controller;
 
     //用户名密码都正确时登录成功
     @Test

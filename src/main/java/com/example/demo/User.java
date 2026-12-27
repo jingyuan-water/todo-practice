@@ -16,7 +16,8 @@ public class User {
     private String passwordHash;
     private String nickname;
     private String email;
-
+    @TableField("token_version")
+    private Long tokenVersion;
 
     public User() {}
 
@@ -30,4 +31,7 @@ public class User {
     public void setNickname(String nickname) { this.nickname = nickname; }
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+    public Long getTokenVersion() { return tokenVersion; }
+    public void setTokenVersion(Long tokenVersion) { this.tokenVersion = tokenVersion; }
+
 }

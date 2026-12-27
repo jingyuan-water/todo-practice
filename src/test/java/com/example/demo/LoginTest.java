@@ -22,6 +22,9 @@ class LoginTest {
     @Mock
     HttpSession session;
 
+    @Mock
+    JwtUtil jwtUtil;
+
     @InjectMocks
     AuthController controller;
 
@@ -31,6 +34,7 @@ class LoginTest {
         User u = new User();
         u.setUsername("zhangsan");
         u.setPasswordHash(BCrypt.hashpw("063649", BCrypt.gensalt()));
+        u.setTokenVersion(0L);
         when(userMapper.selectList(null)).thenReturn(List.of(u));
 
         RegisterRequest req = new RegisterRequest();

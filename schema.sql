@@ -15,7 +15,8 @@ CREATE TABLE IF NOT EXISTS todo_user (
   password_hash VARCHAR(60)  NOT NULL,
   nickname      VARCHAR(50)  DEFAULT NULL,
   email         VARCHAR(100) DEFAULT NULL,
-PRIMARY KEY (id),
+  token_version BIGINT       NOT NULL DEFAULT 0,
+    PRIMARY KEY (id),
   UNIQUE KEY uk_todo_user_username (username)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 

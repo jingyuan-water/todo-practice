@@ -13,11 +13,15 @@ import org.springframework.security.crypto.bcrypt.BCrypt;   //加密
 
 import jakarta.servlet.http.HttpSession;    //制作session，读写登陆状态
 
+import io.jsonwebtoken.Claims;
+
 @RestController
 public class AuthController {
 
     @Autowired
     private UserMapper userMapper;
+    @Autowired
+    private JwtUtil jwtUtil;
 
     @GetMapping("/hello")
     public String Hello(){
@@ -52,11 +56,58 @@ public class AuthController {
                 .orElse(null);
         if (targetUser != null && BCrypt.checkpw(req.getPassword(), targetUser.getPasswordHash())) {
             session.setAttribute("loginUser", req.getUsername());
-            return Result.ok("登录成功");
+            long version = targetUser.getTokenVersion();
+            String accessToken = jwtUtil.generateAccess(req.getUsername(), version);
+            String refreshToken = jwtUtil.generateRefresh(req.getUsername(), version);
+            TokenResponse tokens = new TokenResponse(
+                    accessToken,
+                    refreshToken,
+                    jwtUtil.accessExpiresInSeconds(),
+                    jwtUtil.refreshExpiresInSeconds()
+            );
+            return Result.ok("登录成功").data(tokens);
         }
         return Result.fail("用户名或密码错误");
     }
 
+    @PostMapping("/auth/refresh")
+    public Result refresh(@RequestBody RefreshRequest req) {
+        if( req == null || req.getRefreshToken() == null || req.getRefreshToken().isBlank() ) {
+            return Result.fail("请提供refreshToken");
+        }
+        try{ Claims claims = jwtUtil.parse(req.getRefreshToken());
+            if(!"refresh".equals(claims.get("type",String.class))){
+                return Result.fail("刷新令牌类型错误");
+            }
+            String username = claims.getSubject();
+            List<User> users = userMapper.selectList(null);
+            User targetUser = users.stream()
+                    .filter(user -> user.getUsername().equals(username))
+                    .findFirst()
+                    .orElse(null);
+            if (targetUser == null) { return Result.fail("用户不存在"); }
+            long tokenVersion = claims.get("version", Number.class).longValue();
+            if(tokenVersion != targetUser.getTokenVersion()){
+                return Result.fail("刷新令牌已失效");
+            }
+            long newVersion = targetUser.getTokenVersion() + 1;
+            targetUser.setTokenVersion(newVersion);
+            if(userMapper.updateById(targetUser) > 0) {
+                String accessToken = jwtUtil.generateAccess(username, newVersion);
+                String refreshToken = jwtUtil.generateRefresh(username, newVersion);
+                TokenResponse tokens = new TokenResponse(
+                        accessToken,
+                        refreshToken,
+                        jwtUtil.accessExpiresInSeconds(),
+                        jwtUtil.refreshExpiresInSeconds()
+                );
+                return Result.ok("刷新成功").data(tokens);
+            }
+            return Result.fail("刷新失败");
+        }catch(Exception e){
+            return Result.fail("刷新令牌无效或已过期");
+        }
+    }
 
     @GetMapping("/whoami")
     public String whoami(HttpSession session) {

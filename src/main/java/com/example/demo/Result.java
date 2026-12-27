@@ -3,6 +3,7 @@ package com.example.demo;
 public class Result {
     private boolean ok;
     private String msg;
+    private Object data;
 
     public Result() {}
 
@@ -34,4 +35,6 @@ public class Result {
     public void setMsg(String msg) {
         this.msg = msg;
     }
+    public Object getData() { return data; }
+    public Result data(Object data) { this.data = data; return this; }
 }

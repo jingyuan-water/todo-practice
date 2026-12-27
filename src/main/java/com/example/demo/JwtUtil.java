@@ -47,6 +47,8 @@ public class JwtUtil {
     public String username(String token){ return parse(token).getSubject();}    //获取sub里的username
     public String type(String token){ return parse(token).get("type",String.class);}    //获取自定义的type
     public Long version(String token){ return parse(token).get("version",Number.class).longValue();} //获取自定义的version(由于反序列化后是Integer类，直接写Long.class会报错)
+    public long accessExpiresInSeconds() { return ACCESS_MS / 1000; }
+    public long refreshExpiresInSeconds() { return REFRESH_MS / 1000; }
     void setSecretForTest(String s) { this.secret = s; }
 
 }
